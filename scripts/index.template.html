@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Halloween Portal Transition</title>
+  <link rel="preload" as="image" href="{{poster}}">
+  <style>
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: transparent; }
+    body { display: grid; place-items: center; }
+    video { display: block; width: 100%; height: 100%; object-fit: contain; background: transparent; }
+  </style>
+</head>
+<body>
+  <video id="portal" autoplay muted playsinline loop preload="auto" poster="{{poster}}" disablepictureinpicture disableremoteplayback>
+    <source src="{{video}}" type="video/mp4">
+  </video>
+  <script>
+    const video = document.getElementById('portal');
+    video.autoplay = true;
+    video.loop = true;
+    video.muted = true;
+    video.defaultMuted = true;
+    video.volume = 0;
+    video.controls = false;
+    video.playsInline = true;
+
+    function resumePlayback() {
+      if (document.hidden || !video.paused) return;
+      const attempt = video.play();
+      if (attempt && typeof attempt.catch === 'function') {
+        attempt.catch(() => { /* Retry on readiness or visibility; keep the native poster. */ });
+      }
+    }
+    video.addEventListener('loadeddata', resumePlayback);
+    video.addEventListener('canplay', resumePlayback);
+    document.addEventListener('visibilitychange', resumePlayback);
+    window.addEventListener('pageshow', resumePlayback);
+    resumePlayback();
+  </script>
+</body>
+</html>
